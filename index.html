@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Day | Things for a day outside</title>
+  <meta name="description" content="Blankets, thermoses, backgammon and more for a day outside.">
+  <link rel="icon" href="images/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Set the theme before the page is drawn, so dark mode doesn't flash white.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="notice">
+    <p id="delivery-notice"></p>
+    <div class="has-menu">
+      <select id="currency" aria-label="Currency">
+        <option value="TRY">₺ TRY</option>
+        <option value="USD">$ USD</option>
+        <option value="EUR">€ EUR</option>
+      </select>
+      <div class="menu" id="currency-menu"></div>
+    </div>
+    <div class="has-menu">
+      <button id="language-button">English</button>
+      <div class="menu" id="language-menu"></div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">Field Day</a>
+    <form class="site-search" action="shop.html" role="search">
+      <input type="search" name="search" autocomplete="off" placeholder="Search products" aria-label="Search products">
+      <button aria-label="Search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <ul id="suggestions" hidden></ul>
+    </form>
+    <div class="header-actions">
+      <div class="has-menu">
+        <a href="account.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg><span class="avatar" id="header-avatar" aria-hidden="true" hidden></span><span id="account-link">Login</span></a>
+        <div class="menu" id="account-menu"></div>
+      </div>
+      <a href="account.html#saved"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4 12.6A5 5 0 0 1 12 6.7a5 5 0 0 1 8 5.9Z"/></svg><span>Saved</span></a>
+      <a href="cart.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4H5l2.5 11.5h11L21 7.5H6"/><circle cx="9" cy="19.5" r="1.25"/><circle cx="17" cy="19.5" r="1.25"/></svg><span>Cart</span><span id="cart-count">0</span></a>
+    </div>
+    <button class="theme-switch" id="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="knob">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M5 19l1.7-1.7M17.3 6.7 19 5"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </span>
+    </button>
+    <nav aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="shop.html?category=Sit">Sit</a>
+      <a href="shop.html?category=Eat+%26+drink">Eat &amp; drink</a>
+      <a href="shop.html?category=Play">Play</a>
+      <a href="shop.html?category=Wear">Wear</a>
+      <a href="about.html">About us</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-text">
+        <p id="greeting" hidden></p>
+        <h1>Everything for a good day outside</h1>
+        <p>Blankets, thermoses, games and rainwear, picked to last more than one summer.</p>
+        <a class="button" href="shop.html">Shop now</a>
+      </div>
+      <img src="images/hero.jpg" alt="A striped blanket, a thermos and a backgammon set on the grass by the water" width="1600" height="900">
+    </section>
+
+    <nav class="wrap" aria-label="Shop by category">
+      <ul class="categories">
+        <li><a href="shop.html?category=Sit"><img src="images/folding-stool.jpg" alt="" width="900" height="900">Sit</a></li>
+        <li><a href="shop.html?category=Eat+%26+drink"><img src="images/cooler-bag.jpg" alt="" width="900" height="900">Eat &amp; drink</a></li>
+        <li><a href="shop.html?category=Play"><img src="images/frisbee.jpg" alt="" width="900" height="900">Play</a></li>
+        <li><a href="shop.html?category=Wear"><img src="images/bucket-hat.jpg" alt="" width="900" height="900">Wear</a></li>
+      </ul>
+    </nav>
+
+    <section class="wrap">
+      <div class="section-title">
+        <h2>Most popular</h2>
+        <a href="shop.html">See all products</a>
+      </div>
+      <ul class="products" id="featured"></ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="weather-title">
+      <div class="weather">
+        <div>
+          <h2 id="weather-title">Picked for today's weather</h2>
+          <label for="city">Your city</label>
+          <select id="city">
+            <option value="39.93,32.86">Ankara</option>
+            <option value="36.90,30.70">Antalya</option>
+            <option value="40.19,29.06">Bursa</option>
+            <option value="41.01,28.98" selected>İstanbul</option>
+            <option value="38.42,27.14">İzmir</option>
+            <option value="41.00,39.72">Trabzon</option>
+          </select>
+          <p id="weather-now" aria-live="polite">Checking the weather…</p>
+          <p id="weather-advice"></p>
+        </div>
+        <ul class="products" id="weather-products"></ul>
+      </div>
+    </section>
+
+    <section class="wrap" id="recent-section" hidden>
+      <h2>Recently viewed</h2>
+      <ul class="products" id="recent"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <section>
+        <h2>Shop</h2>
+        <a href="shop.html">All products</a>
+        <a href="shop.html?category=Sit">Sit</a>
+        <a href="shop.html?category=Eat+%26+drink">Eat &amp; drink</a>
+        <a href="shop.html?category=Play">Play</a>
+        <a href="shop.html?category=Wear">Wear</a>
+      </section>
+      <section>
+        <h2>Your account</h2>
+        <a href="account.html#orders">Orders</a>
+        <a href="account.html#saved">Saved products</a>
+        <a href="cart.html">Cart</a>
+      </section>
+      <section>
+        <h2>Field Day</h2>
+        <a href="about.html">About us</a>
+        <a href="about.html#contact-form">Contact us</a>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo</a>
+        <a href="https://frankfurter.dev/" target="_blank" rel="noopener">Exchange rates by Frankfurter</a>
+      </section>
+    </div>
+    <p>Field Day is a student project for MIS326 Web Programming at İzmir Bakırçay University. Nothing here is really for sale.</p>
+  </footer>
+
+  <div id="message" role="status"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/currency.js?v=2"></script>
+  <script src="js/main.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

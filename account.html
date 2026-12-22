@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account | Field Day</title>
+  <meta name="description" content="Log in or create an account.">
+  <link rel="icon" href="images/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Set the theme before the page is drawn, so dark mode doesn't flash white.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="notice">
+    <p id="delivery-notice"></p>
+    <div class="has-menu">
+      <select id="currency" aria-label="Currency">
+        <option value="TRY">₺ TRY</option>
+        <option value="USD">$ USD</option>
+        <option value="EUR">€ EUR</option>
+      </select>
+      <div class="menu" id="currency-menu"></div>
+    </div>
+    <div class="has-menu">
+      <button id="language-button">English</button>
+      <div class="menu" id="language-menu"></div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">Field Day</a>
+    <form class="site-search" action="shop.html" role="search">
+      <input type="search" name="search" autocomplete="off" placeholder="Search products" aria-label="Search products">
+      <button aria-label="Search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <ul id="suggestions" hidden></ul>
+    </form>
+    <div class="header-actions">
+      <div class="has-menu">
+        <a href="account.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg><span class="avatar" id="header-avatar" aria-hidden="true" hidden></span><span id="account-link">Login</span></a>
+        <div class="menu" id="account-menu"></div>
+      </div>
+      <a href="account.html#saved"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4 12.6A5 5 0 0 1 12 6.7a5 5 0 0 1 8 5.9Z"/></svg><span>Saved</span></a>
+      <a href="cart.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4H5l2.5 11.5h11L21 7.5H6"/><circle cx="9" cy="19.5" r="1.25"/><circle cx="17" cy="19.5" r="1.25"/></svg><span>Cart</span><span id="cart-count">0</span></a>
+    </div>
+    <button class="theme-switch" id="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="knob">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M5 19l1.7-1.7M17.3 6.7 19 5"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </span>
+    </button>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="shop.html?category=Sit">Sit</a>
+      <a href="shop.html?category=Eat+%26+drink">Eat &amp; drink</a>
+      <a href="shop.html?category=Play">Play</a>
+      <a href="shop.html?category=Wear">Wear</a>
+      <a href="about.html">About us</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="account" id="profile" hidden>
+        <aside>
+          <div class="account-user">
+            <span class="avatar" id="avatar" aria-hidden="true"></span>
+            <div>
+              <h1 id="profile-name"></h1>
+              <p id="profile-email"></p>
+            </div>
+          </div>
+          <nav class="account-menu" aria-label="Account">
+            <a href="#overview">Overview</a>
+            <a href="#orders">Orders</a>
+            <a href="#saved">Saved products</a>
+            <a href="#details">Your details</a>
+          </nav>
+          <button class="link" id="logout-button" data-logout>Log out</button>
+        </aside>
+
+        <div>
+          <section id="overview">
+            <h2>Overview</h2>
+            <ul class="stats">
+              <li><a href="#orders"><strong id="order-count"></strong> Orders</a></li>
+              <li><a href="#saved"><strong id="saved-count"></strong> Saved products</a></li>
+              <li><a href="cart.html"><strong id="in-cart-count"></strong> In your cart</a></li>
+            </ul>
+            <div id="recent-section">
+              <h3>Recently viewed</h3>
+              <ul class="products" id="recent"></ul>
+            </div>
+          </section>
+
+          <section id="orders">
+            <h2>Orders</h2>
+            <ul class="orders" id="order-list"></ul>
+            <p id="no-orders">You haven't ordered anything yet. <a href="shop.html">Browse the shop</a></p>
+          </section>
+
+          <section id="saved">
+            <h2>Saved products</h2>
+            <ul class="products" id="saved-list"></ul>
+            <p id="no-saved">Nothing saved yet. Tap the heart on a product to keep it here.</p>
+          </section>
+
+          <section id="details">
+            <h2>Your details</h2>
+            <form id="details-form" novalidate>
+              <label for="details-name">Name</label>
+              <input type="text" id="details-name" name="name" required pattern=".*\S.*" data-error="Please fill this in." autocomplete="name" aria-describedby="details-name-error">
+              <p class="error" id="details-name-error"></p>
+              <button class="button">Save name</button>
+            </form>
+            <p>Logged in with: <span id="profile-provider"></span></p>
+          </section>
+        </div>
+      </div>
+
+      <div id="guest">
+        <h1>Your account</h1>
+        <p id="login-reason"></p>
+        <button class="button google" id="google-button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9A24 24 0 0 0 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.2-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.5z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6A14.5 14.5 0 0 1 10.5 28.6l-8 6.2A24 24 0 0 0 24 48z"/></svg>
+          Continue with Google
+        </button>
+        <p class="error" id="google-error" role="alert"></p>
+
+        <div class="forms">
+          <form id="login-form" novalidate>
+            <h2>Log in</h2>
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" name="email" required autocomplete="email" data-error="Enter a full email address, like ayse@example.com." aria-describedby="login-email-error">
+            <p class="error" id="login-email-error"></p>
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" required autocomplete="current-password" aria-describedby="login-password-error">
+            <p class="error" id="login-password-error"></p>
+            <label class="check"><input type="checkbox" class="show-password"> Show password</label>
+            <p class="error" id="login-error" role="alert"></p>
+            <button class="button">Log in</button>
+          </form>
+
+          <form id="register-form" novalidate>
+            <h2>Create an account</h2>
+            <label for="register-name">Name</label>
+            <input type="text" id="register-name" name="name" required pattern=".*\S.*" autocomplete="name" data-error="Please fill this in." aria-describedby="register-name-error">
+            <p class="error" id="register-name-error"></p>
+            <label for="register-email">Email</label>
+            <input type="email" id="register-email" name="email" required autocomplete="email" data-error="Enter a full email address, like ayse@example.com." aria-describedby="register-email-error">
+            <p class="error" id="register-email-error"></p>
+            <label for="register-password">Password (at least 8 characters)</label>
+            <input type="password" id="register-password" name="password" required pattern=".{8,}" autocomplete="new-password" data-error="Use at least 8 characters." aria-describedby="register-password-error">
+            <p class="error" id="register-password-error"></p>
+            <label for="register-confirm">Repeat password</label>
+            <input type="password" id="register-confirm" name="confirm" required autocomplete="new-password" data-error="The passwords don't match." aria-describedby="register-confirm-error">
+            <p class="error" id="register-confirm-error"></p>
+            <label class="check"><input type="checkbox" class="show-password"> Show password</label>
+            <button class="button">Create account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <section>
+        <h2>Shop</h2>
+        <a href="shop.html">All products</a>
+        <a href="shop.html?category=Sit">Sit</a>
+        <a href="shop.html?category=Eat+%26+drink">Eat &amp; drink</a>
+        <a href="shop.html?category=Play">Play</a>
+        <a href="shop.html?category=Wear">Wear</a>
+      </section>
+      <section>
+        <h2>Your account</h2>
+        <a href="account.html#orders">Orders</a>
+        <a href="account.html#saved">Saved products</a>
+        <a href="cart.html">Cart</a>
+      </section>
+      <section>
+        <h2>Field Day</h2>
+        <a href="about.html">About us</a>
+        <a href="about.html#contact-form">Contact us</a>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo</a>
+        <a href="https://frankfurter.dev/" target="_blank" rel="noopener">Exchange rates by Frankfurter</a>
+      </section>
+    </div>
+    <p>Field Day is a student project for MIS326 Web Programming at İzmir Bakırçay University. Nothing here is really for sale.</p>
+  </footer>
+
+  <div id="message" role="status"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/currency.js?v=2"></script>
+  <script src="js/main.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/account.js"></script>
+  <script type="module" src="js/google-login.js"></script>
+</body>
+</html>
