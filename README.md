@@ -1,7 +1,8 @@
 # Field Day
 
 An online shop for picnic and outdoor goods: blankets, thermoses, backgammon and more.
-Final project for MIS326 Web Programming at İzmir Bakırçay University.
+Final project for MIS326 Web Programming, Department of Management Information Systems,
+İzmir Bakırçay University. Instructor: Dr. Fares Dael.
 
 Live site: https://omerfarukeroglu.github.io/field-day/
 
@@ -11,9 +12,19 @@ Live site: https://omerfarukeroglu.github.io/field-day/
 - Shopping cart and orders, kept in the browser with localStorage
 - Login with email and password, or with Google (Firebase Authentication)
 - Weather-based suggestions (Open-Meteo) and prices in TRY, USD or EUR (Frankfurter)
-- Favourites, ratings, a contact form, light and dark mode, English and Turkish
+- Saved products, star ratings, a contact form, light and dark mode, English and Turkish
 
 Plain HTML, CSS and JavaScript. No framework and no build step.
+
+## Run it on your computer
+
+Start a local server in the project folder, then open http://localhost:5500.
+
+```
+python3 -m http.server 5500
+```
+
+Run the checks with `node tests/test.js`.
 
 ## Folders
 

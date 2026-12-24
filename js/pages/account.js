@@ -118,7 +118,7 @@ function logIn(user) {
 
 // ---------- Normal registration and login ----------
 // We store a hash, so the password itself is never readable in localStorage.
-// shortcut: SHA-256 in the browser is fine for a demo; a real shop must check passwords on a server.
+// SHA-256 in the browser is enough for a demo. A real shop must check passwords on a server.
 async function hashPassword(email, password) {
   const bytes = new TextEncoder().encode(`${email}:${password}`);
   const hash = await crypto.subtle.digest("SHA-256", bytes);
