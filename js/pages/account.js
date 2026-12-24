@@ -37,9 +37,10 @@ function showAccount() {
 // Tell visitors why they landed on the login page.
 function showLoginReason() {
   const fromCart = new URLSearchParams(location.search).get("from") === "cart";
-  document.querySelector("#login-reason").textContent = fromCart
-    ? t("Log in or create an account to complete your order. Your cart will be kept.")
-    : location.hash === "#saved" ? t("Log in to see and save your favourite products.") : "";
+  let text = "";
+  if (fromCart) text = t("Log in or create an account to complete your order. Your cart will be kept.");
+  else if (location.hash === "#saved") text = t("Log in to see and save your favourite products.");
+  document.querySelector("#login-reason").textContent = text;
 }
 
 // One form at a time: account.html#register-form opens the registration form.
@@ -53,8 +54,8 @@ function showForm() {
 // The order number is the time it was placed, so it also gives us the date.
 function orderCard(order) {
   const date = new Date(order.number).toLocaleDateString(locale, { dateStyle: "long" });
-  const photos = Object.entries(order.items).filter(([id]) => findProduct(id)).map(([id, quantity]) => `<li>
-    <a href="product-detail.html?id=${encodeURIComponent(id)}" target="_blank"><img src="${photoOf(id)}" alt="${findProduct(id).name}" width="900" height="900"></a> ${optionText(id)} × ${quantity}
+  const photos = Object.entries(order.items).filter(([key]) => findProduct(key)).map(([key, quantity]) => `<li>
+    <a href="product-detail.html?id=${encodeURIComponent(key)}" target="_blank"><img src="${photoOf(key)}" alt="${findProduct(key).name}" width="900" height="900"></a> ${optionText(key)} × ${quantity}
   </li>`);
   return `<li>
     <div><strong>${date}</strong><p>${t("Order {number}", order)}</p></div>
@@ -68,7 +69,9 @@ document.querySelector("#order-list").addEventListener("click", (event) => {
   const number = Number(event.target.dataset.reorder);
   if (!number) return;
   const order = load("orders", []).find((order) => order.number === number);
-  Object.entries(order.items).forEach(([id, quantity]) => findProduct(id) && addToCart(id, quantity));
+  Object.entries(order.items).forEach(([key, quantity]) => {
+    if (findProduct(key)) addToCart(key, quantity);
+  });
   location.href = "cart.html";
 });
 

@@ -2,25 +2,25 @@ const itemList = document.querySelector("#cart-items");
 
 function showCart() {
   const cart = load("cart", {});
-  const ids = Object.keys(cart);
-  itemList.innerHTML = ids.map((id) => {
-    const product = findProduct(id);
-    const options = optionText(id);
+  const keys = Object.keys(cart);
+  itemList.innerHTML = keys.map((key) => {
+    const product = findProduct(key);
+    const options = optionText(key);
     const name = `${product.name} ${options}`.trim();
     return `<li>
-      <img src="${photoOf(id)}" alt="" width="900" height="900">
+      <img src="${photoOf(key)}" alt="" width="900" height="900">
       <div>
-        <h2><a href="product-detail.html?id=${encodeURIComponent(id)}">${product.name}</a></h2>
+        <h2><a href="product-detail.html?id=${encodeURIComponent(key)}">${product.name}</a></h2>
         ${options && `<p>${options}</p>`}
-        <p>${t("{price} each", { price: formatPrice(priceOf(id)) })}</p>
+        <p>${t("{price} each", { price: formatPrice(priceOf(key)) })}</p>
       </div>
       <div class="stepper">
-        <button data-step="-1" data-id="${id}" aria-label="${t("One less {name}", { name })}" ${cart[id] === 1 ? "disabled" : ""}>−</button>
-        <input type="number" data-id="${id}" value="${cart[id]}" min="1" max="99" aria-label="${t("Quantity")}: ${name}">
-        <button data-step="1" data-id="${id}" aria-label="${t("One more {name}", { name })}" ${cart[id] === 99 ? "disabled" : ""}>+</button>
+        <button data-step="-1" data-key="${key}" aria-label="${t("One less {name}", { name })}" ${cart[key] === 1 ? "disabled" : ""}>−</button>
+        <input type="number" data-key="${key}" value="${cart[key]}" min="1" max="99" aria-label="${t("Quantity")}: ${name}">
+        <button data-step="1" data-key="${key}" aria-label="${t("One more {name}", { name })}" ${cart[key] === 99 ? "disabled" : ""}>+</button>
       </div>
-      <p class="price">${formatPrice(priceOf(id) * cart[id])}</p>
-      <button class="link" data-remove="${id}" aria-label="${t("Remove {name}", { name })}">${t("Remove")}</button>
+      <p class="price">${formatPrice(priceOf(key) * cart[key])}</p>
+      <button class="link" data-remove="${key}" aria-label="${t("Remove {name}", { name })}">${t("Remove")}</button>
     </li>`;
   }).join("");
   const subtotal = cartTotal(cart);
@@ -35,48 +35,48 @@ function showCart() {
   progress.max = FREE_DELIVERY_FROM;
   progress.value = Math.min(subtotal, FREE_DELIVERY_FROM);
 
-  document.querySelector("#cart").hidden = ids.length === 0;
-  document.querySelector("#cart-empty").hidden = ids.length > 0;
+  document.querySelector("#cart").hidden = keys.length === 0;
+  document.querySelector("#cart-empty").hidden = keys.length > 0;
   updateHeader();
 }
 
-function setQuantity(id, quantity) {
+function setQuantity(key, quantity) {
   const cart = load("cart", {});
-  const direction = quantity < cart[id] ? -1 : 1;
-  cart[id] = validQuantity(quantity);
+  const direction = quantity < cart[key] ? -1 : 1;
+  cart[key] = validQuantity(quantity);
   save("cart", cart);
   showCart();
   // The new number slides in from below for "+" and from above for "−".
-  const row = itemList.querySelector(`input[data-id="${id}"]`).closest("li");
+  const row = itemList.querySelector(`input[data-key="${key}"]`).closest("li");
   const slideIn = { translate: [`0 ${direction * 0.75}rem`, "0 0"], opacity: [0, 1] };
   [row.querySelector("input"), row.querySelector(".price"), document.querySelector("#cart-total")].forEach((number) => animate(number, slideIn, 200));
 }
 
 itemList.addEventListener("change", (event) => {
-  const { id } = event.target.dataset;
-  setQuantity(id, Number(event.target.value));
-  itemList.querySelector(`input[data-id="${id}"]`).focus();
+  const { key } = event.target.dataset;
+  setQuantity(key, Number(event.target.value));
+  itemList.querySelector(`input[data-key="${key}"]`).focus();
 });
 
 itemList.addEventListener("click", (event) => {
-  const { id, step } = event.target.dataset;
+  const { key, step } = event.target.dataset;
   if (!step) return;
-  setQuantity(id, load("cart", {})[id] + Number(step));
+  setQuantity(key, load("cart", {})[key] + Number(step));
   // The list was drawn again, so put the keyboard focus back (on the number if the button is now disabled).
-  const button = itemList.querySelector(`[data-step="${step}"][data-id="${id}"]`);
-  (button.disabled ? itemList.querySelector(`input[data-id="${id}"]`) : button).focus();
+  const button = itemList.querySelector(`[data-step="${step}"][data-key="${key}"]`);
+  (button.disabled ? itemList.querySelector(`input[data-key="${key}"]`) : button).focus();
 });
 
 itemList.addEventListener("click", async (event) => {
-  const id = event.target.dataset.remove;
+  const key = event.target.dataset.remove;
+  if (!key) return;
   const cart = load("cart", {});
-  if (!id) return;
-  const quantity = cart[id]; // for "Undo"
-  delete cart[id];
+  const quantity = cart[key]; // for "Undo"
+  delete cart[key];
   save("cart", cart);
-  showMessage(t("{name} removed", findProduct(id)), `<button class="link" id="undo-button">${t("Undo")}</button>`);
+  showMessage(t("{name} removed", findProduct(key)), `<button class="link" id="undo-button">${t("Undo")}</button>`);
   document.querySelector("#undo-button").addEventListener("click", () => {
-    setQuantity(id, quantity);
+    setQuantity(key, quantity);
     document.querySelector("#message").classList.remove("visible");
   });
 

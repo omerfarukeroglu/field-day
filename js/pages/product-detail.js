@@ -2,13 +2,23 @@
 const key = new URLSearchParams(location.search).get("id");
 const product = findProduct(key);
 
-// Radio buttons for one kind of option. They look like buttons, see .options in the CSS.
-function optionButtons(name, title, options = []) {
-  if (!options.length) return "";
+// Radio buttons for colour and size options. They look like buttons, see .options in the CSS.
+function colourButtons(colours = []) {
+  if (!colours.length) return "";
   return `<fieldset class="options">
-    <legend>${title}${name === "colour" ? ": <span id=\"colour-name\"></span>" : ""}</legend>
-    ${options.map((option) => `<label ${name === "colour" ? `class="swatch" style="background: ${COLOURS[option]}"` : ""}>
-      <input type="radio" name="${name}" value="${option}" aria-label="${t(option)}" ${key.split("|").includes(option) ? "checked" : ""}>${name === "size" ? option : ""}
+    <legend>${t("Colour")}: <span id="colour-name"></span></legend>
+    ${colours.map((colour) => `<label class="swatch" style="background: ${COLOURS[colour]}">
+      <input type="radio" name="colour" value="${colour}" aria-label="${t(colour)}" ${key.split("|").includes(colour) ? "checked" : ""}>
+    </label>`).join("")}
+  </fieldset>`;
+}
+
+function sizeButtons(title, sizes = []) {
+  if (!sizes.length) return "";
+  return `<fieldset class="options">
+    <legend>${title}</legend>
+    ${sizes.map((size) => `<label>
+      <input type="radio" name="size" value="${size}" aria-label="${t(size)}" ${key.split("|").includes(size) ? "checked" : ""}>${size}
     </label>`).join("")}
   </fieldset>`;
 }
@@ -29,8 +39,8 @@ if (product) {
       <p class="price" id="price"></p>
       <p>${product.description}</p>
       <div id="options">
-        ${optionButtons("colour", t("Colour"), product.colours)}
-        ${optionButtons("size", t(product.mustChooseSize ? "Your size" : "Size"), Object.keys(product.sizes ?? {}))}
+        ${colourButtons(product.colours)}
+        ${sizeButtons(t(product.mustChooseSize ? "Your size" : "Size"), Object.keys(product.sizes ?? {}))}
       </div>
       <div class="actions">
         <strong class="bar-price" aria-hidden="true"></strong>
@@ -98,7 +108,6 @@ if (product) {
     zoom.style.setProperty("--x", `${(event.offsetX / zoom.clientWidth) * 100}%`);
     zoom.style.setProperty("--y", `${(event.offsetY / zoom.clientHeight) * 100}%`);
   });
-
 
   showRecent(product.id);
   save("recent", [product.id, ...load("recent", []).filter((id) => id !== product.id)].slice(0, 5));

@@ -156,9 +156,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [data-theme="dark"] .sun { opacity: 0; rotate: 90deg; }
 [data-theme="dark"] .moon { opacity: 1; rotate: 0deg; }
 
-/* main.js animates the new page over the old one, so the default fade is off. */
+/* The new theme opens as a circle over the old one. main.js sets --switch to the place of the switch. */
 ::view-transition { background: var(--page); } /* no white line at the edge of the window */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: spread 0.45s ease-in; }
+@keyframes spread {
+  from { clip-path: circle(0 at var(--switch)); }
+  to { clip-path: circle(150% at var(--switch)); }
+}
 
 /* ---------- Home page ---------- */
 /* The photo fills the banner. The dark fade over it keeps the white text readable in both themes. */

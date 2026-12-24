@@ -1,5 +1,4 @@
 const filters = document.querySelector("#filters");
-
 const searchBox = document.querySelector(".site-search input");
 
 // The filters live in the address (?category=Play&price=500), so links, refresh and "back" keep them.
@@ -7,8 +6,8 @@ const address = new URLSearchParams(location.search);
 searchBox.value = address.get("search") ?? "";
 filters.elements.category.value = address.get("category") ?? "All"; // an unknown category changes nothing
 filters.elements.price.value = address.get("price") ?? filters.elements.price.max;
-filters.elements.sort.value = address.get("sort") ?? "popular";
-if (!filters.elements.sort.value) filters.elements.sort.value = "popular";
+filters.elements.sort.value = address.get("sort");
+if (!filters.elements.sort.value) filters.elements.sort.value = "popular"; // missing or unknown
 filters.elements.saved.checked = address.has("saved");
 filters.elements.saved.closest("label").hidden = !load("currentUser"); // guests have no wishlist
 

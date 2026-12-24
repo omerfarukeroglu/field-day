@@ -59,8 +59,8 @@ function showAvatar(box, user) {
 // Products open in new tabs. "storage" fires in the other tabs, so every open tab shows the same cart.
 window.addEventListener("storage", updateHeader);
 
-// A product that was taken off the list may still be in somebody's cart, so drop ids we no longer know.
-save("cart", Object.fromEntries(Object.entries(load("cart", {})).filter(([id]) => findProduct(id))));
+// A product that was taken off the list may still be in somebody's cart, so drop products we no longer know.
+save("cart", Object.fromEntries(Object.entries(load("cart", {})).filter(([key]) => findProduct(key))));
 
 const themeSwitch = document.querySelector("#theme-switch");
 
@@ -69,39 +69,32 @@ function setTheme(theme) {
   themeSwitch.setAttribute("aria-checked", theme === "dark");
 }
 
-themeSwitch.addEventListener("click", async () => {
+themeSwitch.addEventListener("click", () => {
   const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem("theme", theme);
 
   // Older browsers, and people who asked for less motion, get an instant change.
   if (!document.startViewTransition || lessMotion.matches) {
-    return setTheme(theme);
+    setTheme(theme);
+    return;
   }
-  // The new theme spreads out as a circle from the switch.
+  // The new theme spreads out as a circle from the switch. The CSS draws it, see "spread".
   const { left, top, width, height } = themeSwitch.getBoundingClientRect();
-  const x = left + width / 2;
-  const y = top + height / 2;
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  try {
-    await document.startViewTransition(() => setTheme(theme)).ready;
-  } catch {
-    return; // pressed again before the animation could start
-  }
-  document.documentElement.animate(
-    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-    { duration: 450, easing: "ease-in", pseudoElement: "::view-transition-new(root)" });
+  document.documentElement.style.setProperty("--switch", `${left + width / 2}px ${top + height / 2}px`);
+  // Pressing again stops the first circle. That is fine, so the error is ignored.
+  document.startViewTransition(() => setTheme(theme)).ready.catch(() => {});
 });
 
 // ---------- Cart and wishlist ----------
 // Whatever is typed, a quantity is a whole number from 1 to 99.
 const validQuantity = (number) => Math.min(Math.max(Math.floor(number) || 1, 1), 99);
 
-function addToCart(id, quantity = 1) {
+function addToCart(key, quantity = 1) {
   const cart = load("cart", {});
-  cart[id] = validQuantity((cart[id] ?? 0) + quantity);
+  cart[key] = validQuantity((cart[key] ?? 0) + quantity);
   save("cart", cart);
   updateHeader();
-  showMessage(t("{name} added to cart", { name: findProduct(id).name }), `<a href="cart.html">${t("View cart")}</a>`);
+  showMessage(t("{name} added to cart", { name: findProduct(key).name }), `<a href="cart.html">${t("View cart")}</a>`);
 }
 
 // A copy of the product photo flies into the cart, then the number on the cart jumps.
@@ -180,19 +173,26 @@ function colourDots(colours) {
 }
 
 function productCard(product) {
+  const link = `href="product-detail.html?id=${product.id}" ${newTab}`;
   const rating = load("ratings", {})[product.id];
+  const stars = rating ? ` <span class="rating" aria-label="${t("Your rating")}: ${rating}">★ ${rating}</span>` : "";
+
+  // Clothes need a size first. Everything else is added in its first colour and size.
+  const firstSize = Object.keys(product.sizes ?? {})[0];
+  const button = product.mustChooseSize
+    ? `<a class="button secondary" ${link}>${t("Choose a size")}</a>`
+    : `<button class="button secondary" data-add="${cartKey(product.id, product.colours?.[0], firstSize)}" aria-label="${t("Add {name} to cart", product)}">${t("Add to cart")}</button>`;
+
   return `<li class="product">
-    <a href="product-detail.html?id=${product.id}" ${newTab}>
+    <a ${link}>
       <span class="photo"><img src="images/${product.id}.jpg" alt="" width="900" height="900" loading="lazy"></span>
       <h3>${product.name}</h3>
     </a>
     ${saveButton(product)}
-    <p class="category">${t(product.category)}${rating ? ` <span class="rating" aria-label="${t("Your rating")}: ${rating}">★ ${rating}</span>` : ""}${colourDots(product.colours)}</p>
+    <p class="category">${t(product.category)}${stars}${colourDots(product.colours)}</p>
     <p class="price">${formatPrice(product.price)}</p>
     ${deliveryFee(product.price) ? "" : `<p class="free">${t("Free delivery")}</p>`}
-    ${product.mustChooseSize
-      ? `<a class="button secondary" href="product-detail.html?id=${product.id}" ${newTab}>${t("Choose a size")}</a>`
-      : `<button class="button secondary" data-add="${cartKey(product.id, product.colours?.[0], Object.keys(product.sizes ?? {})[0])}" aria-label="${t("Add {name} to cart", product)}">${t("Add to cart")}</button>`}
+    ${button}
   </li>`;
 }
 
