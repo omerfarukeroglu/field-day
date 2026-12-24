@@ -1,9 +1,9 @@
 const ADVICE = {
-  rain: "It's raining. Go anyway, just cover up.",
-  wind: "That's proper kite wind.",
-  cold: "Cold enough for something hot in a mug.",
-  hot: "Hot. Find some shade and keep the drinks cold.",
-  mild: "Good weather for staying until dark.",
+  rain: "Rainy today. We recommend rainwear and a hot drink.",
+  wind: "Windy today. A good day to fly a kite.",
+  cold: "Cold today. We recommend a blanket and a hot drink.",
+  hot: "Hot today. We recommend shade and cold drinks.",
+  mild: "Mild today. A good day for a picnic.",
 };
 
 // Personal greeting after login
@@ -24,7 +24,8 @@ const citySelect = document.querySelector("#city");
 async function showWeather() {
   const city = citySelect.value;
   const [latitude, longitude] = city.split(",");
-  const now = document.querySelector("#weather-now");
+  const temperatureText = document.querySelector("#temperature");
+  const windText = document.querySelector("#wind");
   const advice = document.querySelector("#weather-advice");
   let type = "mild";
   try {
@@ -35,12 +36,14 @@ async function showWeather() {
     const temperature = Math.round(current.temperature_2m);
     const wind = Math.round(current.wind_speed_10m);
     type = weatherType({ temperature, wind, rain: current.precipitation });
-    now.textContent = t("{temperature}° and {wind} km/h wind", { temperature, wind });
+    temperatureText.textContent = `${temperature}°`;
+    windText.textContent = t("{wind} km/h wind", { wind });
     advice.textContent = t(ADVICE[type]);
   } catch (error) {
     console.error(error);
-    now.textContent = t("No weather report");
-    advice.textContent = t("We couldn't reach the weather service, so here is what we'd take on a normal day.");
+    temperatureText.textContent = "";
+    windText.textContent = t("No weather report");
+    advice.textContent = t("The weather service is not available right now. These are our general recommendations.");
   }
   showProducts("#weather-products", PRODUCTS.filter((product) => product.weather.includes(type)).slice(0, 3));
 }

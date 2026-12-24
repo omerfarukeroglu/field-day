@@ -59,23 +59,19 @@
     <nav aria-label="Main">
       <a href="index.html" aria-current="page">Home</a>
       <a href="shop.html">Shop</a>
-      <a href="shop.html?category=Sit">Sit</a>
-      <a href="shop.html?category=Eat+%26+drink">Eat &amp; drink</a>
-      <a href="shop.html?category=Play">Play</a>
-      <a href="shop.html?category=Wear">Wear</a>
       <a href="about.html">About us</a>
     </nav>
   </header>
 
   <main id="main">
     <section class="hero">
+      <img src="images/hero.jpg" alt="A striped blanket, a thermos and a backgammon set on the grass by the water" width="2000" height="1125">
       <div class="hero-text">
         <p id="greeting" hidden></p>
         <h1>Everything for a good day outside</h1>
         <p>Blankets, thermoses, games and rainwear, picked to last more than one summer.</p>
         <a class="button" href="shop.html">Shop now</a>
       </div>
-      <img src="images/hero.jpg" alt="A striped blanket, a thermos and a backgammon set on the grass by the water" width="1600" height="900">
     </section>
 
     <nav class="wrap" aria-label="Shop by category">
@@ -96,9 +92,9 @@
     </section>
 
     <section class="wrap" aria-labelledby="weather-title">
+      <h2 id="weather-title">Recommended for today's weather</h2>
       <div class="weather">
-        <div>
-          <h2 id="weather-title">Picked for today's weather</h2>
+        <div class="weather-card">
           <label for="city">Your city</label>
           <select id="city">
             <option value="39.93,32.86">Ankara</option>
@@ -108,8 +104,11 @@
             <option value="38.42,27.14">İzmir</option>
             <option value="41.00,39.72">Trabzon</option>
           </select>
-          <p id="weather-now" aria-live="polite">Checking the weather…</p>
-          <p id="weather-advice"></p>
+          <div aria-live="polite">
+            <p id="temperature"></p>
+            <p id="wind">Checking the weather…</p>
+            <p id="weather-advice"></p>
+          </div>
         </div>
         <ul class="products" id="weather-products"></ul>
       </div>
@@ -155,6 +154,6 @@
   <script src="js/currency.js?v=2"></script>
   <script src="js/main.js"></script>
   <script src="js/search.js"></script>
-  <script src="js/home.js"></script>
+  <script src="js/pages/home.js"></script>
 </body>
 </html>

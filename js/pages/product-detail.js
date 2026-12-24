@@ -1,5 +1,17 @@
-// The product id comes from the address: product-detail.html?id=kite
-const product = findProduct(new URLSearchParams(location.search).get("id"));
+// The product comes from the address: product-detail.html?id=kite. Links in the cart also have the colour and size.
+const key = new URLSearchParams(location.search).get("id");
+const product = findProduct(key);
+
+// Radio buttons for one kind of option. They look like buttons, see .options in the CSS.
+function optionButtons(name, title, options = []) {
+  if (!options.length) return "";
+  return `<fieldset class="options">
+    <legend>${title}${name === "colour" ? ": <span id=\"colour-name\"></span>" : ""}</legend>
+    ${options.map((option) => `<label ${name === "colour" ? `class="swatch" style="background: ${COLOURS[option]}"` : ""}>
+      <input type="radio" name="${name}" value="${option}" aria-label="${t(option)}" ${key.split("|").includes(option) ? "checked" : ""}>${name === "size" ? option : ""}
+    </label>`).join("")}
+  </fieldset>`;
+}
 
 if (product) {
   document.title = `${product.name} | Field Day`;
@@ -14,18 +26,22 @@ if (product) {
     </div>
     <div>
       <h1>${product.name}</h1>
-      <p class="price">${formatPrice(product.price)}</p>
+      <p class="price" id="price"></p>
       <p>${product.description}</p>
+      <div id="options">
+        ${optionButtons("colour", t("Colour"), product.colours)}
+        ${optionButtons("size", t(product.mustChooseSize ? "Your size" : "Size"), Object.keys(product.sizes ?? {}))}
+      </div>
       <div class="actions">
-        <strong class="bar-price" aria-hidden="true">${formatPrice(product.price)}</strong>
+        <strong class="bar-price" aria-hidden="true"></strong>
         <div class="stepper" id="stepper">
           <button data-step="-1" aria-label="${t("One less {name}", product)}" disabled>−</button>
           <input type="number" id="quantity" value="1" min="1" max="99" aria-label="${t("Quantity")}">
           <button data-step="1" aria-label="${t("One more {name}", product)}">+</button>
         </div>
-        <button class="button" data-add="${product.id}">${t("Add to cart")}</button>
+        <button class="button" id="add-button">${t("Add to cart")}</button>
       </div>
-      <p class="delivery">${deliveryFee(product.price) ? t("Delivery {fee}, free on orders over {limit}", { fee: formatPrice(DELIVERY_FEE), limit: formatPrice(FREE_DELIVERY_FROM) }) : t("Free delivery on this product")}</p>
+      <p class="delivery" id="delivery"></p>
       <table class="specs">
         ${Object.entries(product.details).map(([label, text]) => `<tr><th scope="row">${t(label)}</th><td>${t(text)}</td></tr>`).join("")}
       </table>
@@ -34,6 +50,34 @@ if (product) {
         ${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="rating" value="${n}" aria-label="${t("{rating} out of 5", { rating: n })}">★</label>`).join("")}
       </fieldset>
     </div>`;
+
+  // The chosen colour and size decide the photo, the price and what "Add to cart" adds.
+  const options = document.querySelector("#options");
+  const addButton = document.querySelector("#add-button");
+  const chosenOption = (name) => options.querySelector(`[name=${name}]:checked`)?.value;
+  function showChoice() {
+    const colour = chosenOption("colour");
+    const size = chosenOption("size");
+    const chosen = cartKey(product.id, colour, size);
+    document.querySelector("#zoom img").src = photoOf(chosen);
+    const price = formatPrice(priceOf(chosen));
+    document.querySelector("#price").textContent = price;
+    document.querySelector(".bar-price").textContent = price;
+    document.querySelector("#delivery").textContent = deliveryFee(priceOf(chosen))
+      ? t("Delivery {fee}, free on orders over {limit}", { fee: formatPrice(DELIVERY_FEE), limit: formatPrice(FREE_DELIVERY_FROM) })
+      : t("Free delivery on this product");
+    if (colour) document.querySelector("#colour-name").textContent = t(colour);
+    if (size || !product.mustChooseSize) addButton.dataset.add = chosen; // main.js listens for data-add
+  }
+  if (product.colours && !chosenOption("colour")) options.querySelector("[name=colour]").checked = true;
+  if (product.sizes && !product.mustChooseSize && !chosenOption("size")) options.querySelector("[name=size]").checked = true;
+  options.addEventListener("change", showChoice);
+  showChoice();
+  addButton.addEventListener("click", () => {
+    if (addButton.dataset.add) return;
+    showMessage(t("Choose a size first"));
+    options.querySelector("[name=size]").focus();
+  });
 
   // − and + change the number, which always stays between 1 and 99
   const stepper = document.querySelector("#stepper");
@@ -55,7 +99,6 @@ if (product) {
     zoom.style.setProperty("--y", `${(event.offsetY / zoom.clientHeight) * 100}%`);
   });
 
-  document.querySelector(`.site-header nav a[href="${categoryLink}"]`).ariaCurrent = "true";
 
   showRecent(product.id);
   save("recent", [product.id, ...load("recent", []).filter((id) => id !== product.id)].slice(0, 5));
@@ -74,7 +117,7 @@ if (product) {
   const related = PRODUCTS.filter((other) => other !== product).sort((a, b) => sameCategory(b) - sameCategory(a));
   showProducts("#related", related.slice(0, 4));
 } else {
-  document.querySelector("#detail").innerHTML = `<div><h1>${t("We can't find that product")}</h1>
+  document.querySelector("#detail").innerHTML = `<div><h1>${t("Product not found")}</h1>
     <p>${t("The link may be wrong.")} <a href="shop.html">${t("See everything in the shop")}</a></p></div>`;
   document.querySelector("#related-section").hidden = true;
 }

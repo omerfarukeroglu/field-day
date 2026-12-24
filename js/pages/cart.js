@@ -5,19 +5,22 @@ function showCart() {
   const ids = Object.keys(cart);
   itemList.innerHTML = ids.map((id) => {
     const product = findProduct(id);
+    const options = optionText(id);
+    const name = `${product.name} ${options}`.trim();
     return `<li>
-      <img src="images/${id}.jpg" alt="" width="900" height="900">
+      <img src="${photoOf(id)}" alt="" width="900" height="900">
       <div>
-        <h2><a href="product-detail.html?id=${id}">${product.name}</a></h2>
-        <p>${t("{price} each", { price: formatPrice(product.price) })}</p>
+        <h2><a href="product-detail.html?id=${encodeURIComponent(id)}">${product.name}</a></h2>
+        ${options && `<p>${options}</p>`}
+        <p>${t("{price} each", { price: formatPrice(priceOf(id)) })}</p>
       </div>
       <div class="stepper">
-        <button data-step="-1" data-id="${id}" aria-label="${t("One less {name}", product)}" ${cart[id] === 1 ? "disabled" : ""}>−</button>
-        <input type="number" data-id="${id}" value="${cart[id]}" min="1" max="99" aria-label="${t("Quantity")}: ${product.name}">
-        <button data-step="1" data-id="${id}" aria-label="${t("One more {name}", product)}" ${cart[id] === 99 ? "disabled" : ""}>+</button>
+        <button data-step="-1" data-id="${id}" aria-label="${t("One less {name}", { name })}" ${cart[id] === 1 ? "disabled" : ""}>−</button>
+        <input type="number" data-id="${id}" value="${cart[id]}" min="1" max="99" aria-label="${t("Quantity")}: ${name}">
+        <button data-step="1" data-id="${id}" aria-label="${t("One more {name}", { name })}" ${cart[id] === 99 ? "disabled" : ""}>+</button>
       </div>
-      <p class="price">${formatPrice(product.price * cart[id])}</p>
-      <button class="link" data-remove="${id}" aria-label="${t("Remove {name}", product)}">${t("Remove")}</button>
+      <p class="price">${formatPrice(priceOf(id) * cart[id])}</p>
+      <button class="link" data-remove="${id}" aria-label="${t("Remove {name}", { name })}">${t("Remove")}</button>
     </li>`;
   }).join("");
   const subtotal = cartTotal(cart);

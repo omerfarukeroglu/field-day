@@ -59,10 +59,6 @@
     <nav aria-label="Main">
       <a href="index.html">Home</a>
       <a href="shop.html">Shop</a>
-      <a href="shop.html?category=Sit">Sit</a>
-      <a href="shop.html?category=Eat+%26+drink">Eat &amp; drink</a>
-      <a href="shop.html?category=Play">Play</a>
-      <a href="shop.html?category=Wear">Wear</a>
       <a href="about.html">About us</a>
     </nav>
   </header>
@@ -104,13 +100,13 @@
           <section id="orders">
             <h2>Orders</h2>
             <ul class="orders" id="order-list"></ul>
-            <p id="no-orders">You haven't ordered anything yet. <a href="shop.html">Browse the shop</a></p>
+            <p id="no-orders">You have no orders yet. <a href="shop.html">Browse the shop</a></p>
           </section>
 
           <section id="saved">
             <h2>Saved products</h2>
             <ul class="products" id="saved-list"></ul>
-            <p id="no-saved">Nothing saved yet. Tap the heart on a product to keep it here.</p>
+            <p id="no-saved">You have no saved products yet. Select the heart on a product to add it here.</p>
           </section>
 
           <section id="details">
@@ -127,7 +123,7 @@
       </div>
 
       <div id="guest">
-        <h1>Your account</h1>
+        <h1 id="guest-title">Log in</h1>
         <p id="login-reason"></p>
         <button class="button google" id="google-button">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9A24 24 0 0 0 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.2-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.5z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6A14.5 14.5 0 0 1 10.5 28.6l-8 6.2A24 24 0 0 0 24 48z"/></svg>
@@ -135,38 +131,37 @@
         </button>
         <p class="error" id="google-error" role="alert"></p>
 
-        <div class="forms">
-          <form id="login-form" novalidate>
-            <h2>Log in</h2>
-            <label for="login-email">Email</label>
-            <input type="email" id="login-email" name="email" required autocomplete="email" data-error="Enter a full email address, like ayse@example.com." aria-describedby="login-email-error">
-            <p class="error" id="login-email-error"></p>
-            <label for="login-password">Password</label>
-            <input type="password" id="login-password" name="password" required autocomplete="current-password" aria-describedby="login-password-error">
-            <p class="error" id="login-password-error"></p>
-            <label class="check"><input type="checkbox" class="show-password"> Show password</label>
-            <p class="error" id="login-error" role="alert"></p>
-            <button class="button">Log in</button>
-          </form>
+        <p class="or">or</p>
 
-          <form id="register-form" novalidate>
-            <h2>Create an account</h2>
-            <label for="register-name">Name</label>
-            <input type="text" id="register-name" name="name" required pattern=".*\S.*" autocomplete="name" data-error="Please fill this in." aria-describedby="register-name-error">
-            <p class="error" id="register-name-error"></p>
-            <label for="register-email">Email</label>
-            <input type="email" id="register-email" name="email" required autocomplete="email" data-error="Enter a full email address, like ayse@example.com." aria-describedby="register-email-error">
-            <p class="error" id="register-email-error"></p>
-            <label for="register-password">Password (at least 8 characters)</label>
-            <input type="password" id="register-password" name="password" required pattern=".{8,}" autocomplete="new-password" data-error="Use at least 8 characters." aria-describedby="register-password-error">
-            <p class="error" id="register-password-error"></p>
-            <label for="register-confirm">Repeat password</label>
-            <input type="password" id="register-confirm" name="confirm" required autocomplete="new-password" data-error="The passwords don't match." aria-describedby="register-confirm-error">
-            <p class="error" id="register-confirm-error"></p>
-            <label class="check"><input type="checkbox" class="show-password"> Show password</label>
-            <button class="button">Create account</button>
-          </form>
-        </div>
+        <form id="login-form" method="post" novalidate>
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" name="email" required pattern=".+@.+\..+" placeholder="ayse@example.com" autocomplete="email" data-error="Enter a full email address, like ayse@example.com." aria-describedby="login-email-error">
+          <p class="error" id="login-email-error"></p>
+          <label for="login-password">Password</label>
+          <div class="password"><input type="password" id="login-password" name="password" required autocomplete="current-password" aria-describedby="login-password-error"></div>
+          <p class="error" id="login-password-error"></p>
+          <p class="error" id="login-error" role="alert"></p>
+          <button class="button">Log in</button>
+          <p class="switch">Don't have an account? <a href="#register-form">Sign up</a></p>
+        </form>
+
+        <form id="register-form" method="post" novalidate hidden>
+          <label for="register-name">Name</label>
+          <input type="text" id="register-name" name="name" required pattern=".*\S.*" autocomplete="name" data-error="Please fill this in." aria-describedby="register-name-error">
+          <p class="error" id="register-name-error"></p>
+          <label for="register-email">Email</label>
+          <input type="email" id="register-email" name="email" required pattern=".+@.+\..+" placeholder="ayse@example.com" autocomplete="email" data-error="Enter a full email address, like ayse@example.com." aria-describedby="register-email-error">
+          <p class="error" id="register-email-error"></p>
+          <label for="register-password">Password</label>
+          <div class="password"><input type="password" id="register-password" name="password" required pattern=".{8,}" autocomplete="new-password" data-error="Use at least 8 characters." aria-describedby="register-password-hint register-password-error"></div>
+          <p class="hint" id="register-password-hint">At least 8 characters</p>
+          <p class="error" id="register-password-error"></p>
+          <label for="register-confirm">Repeat password</label>
+          <div class="password"><input type="password" id="register-confirm" name="confirm" required autocomplete="new-password" data-error="The passwords don't match." aria-describedby="register-confirm-error"></div>
+          <p class="error" id="register-confirm-error"></p>
+          <button class="button">Create account</button>
+          <p class="switch">Already have an account? <a href="#login-form">Log in</a></p>
+        </form>
       </div>
     </div>
   </main>
@@ -205,7 +200,7 @@
   <script src="js/currency.js?v=2"></script>
   <script src="js/main.js"></script>
   <script src="js/search.js"></script>
-  <script src="js/account.js"></script>
-  <script type="module" src="js/google-login.js"></script>
+  <script src="js/pages/account.js"></script>
+  <script type="module" src="js/pages/google-login.js"></script>
 </body>
 </html>

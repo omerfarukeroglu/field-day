@@ -147,6 +147,9 @@ document.addEventListener("click", (event) => {
   setTimeout(() => (button.textContent = t("Add to cart")), 1500);
 });
 
+// "windbreaker|Navy|M" -> "Navy, M"
+const optionText = (key) => key.split("|").slice(1).map((option) => t(option)).join(", ");
+
 let messageTimer;
 // "action" is an optional link or button shown after the text.
 function showMessage(text, action = "") {
@@ -168,6 +171,14 @@ function saveButton(product) {
 // Products open in a new tab on bigger screens. On phones, switching tabs is a nuisance.
 const newTab = matchMedia("(min-width: 700px)").matches ? 'target="_blank"' : "";
 
+// Small dots that show which colours a product comes in
+function colourDots(colours) {
+  if (!colours) return "";
+  return `<span class="dots" role="img" aria-label="${colours.map((colour) => t(colour)).join(", ")}">
+    ${colours.map((colour) => `<span style="background: ${COLOURS[colour]}"></span>`).join("")}
+  </span>`;
+}
+
 function productCard(product) {
   const rating = load("ratings", {})[product.id];
   return `<li class="product">
@@ -176,10 +187,12 @@ function productCard(product) {
       <h3>${product.name}</h3>
     </a>
     ${saveButton(product)}
-    <p class="category">${t(product.category)}${rating ? ` <span class="rating" aria-label="${t("Your rating")}: ${rating}">★ ${rating}</span>` : ""}</p>
+    <p class="category">${t(product.category)}${rating ? ` <span class="rating" aria-label="${t("Your rating")}: ${rating}">★ ${rating}</span>` : ""}${colourDots(product.colours)}</p>
     <p class="price">${formatPrice(product.price)}</p>
     ${deliveryFee(product.price) ? "" : `<p class="free">${t("Free delivery")}</p>`}
-    <button class="button secondary" data-add="${product.id}" aria-label="${t("Add {name} to cart", product)}">${t("Add to cart")}</button>
+    ${product.mustChooseSize
+      ? `<a class="button secondary" href="product-detail.html?id=${product.id}" ${newTab}>${t("Choose a size")}</a>`
+      : `<button class="button secondary" data-add="${cartKey(product.id, product.colours?.[0], Object.keys(product.sizes ?? {})[0])}" aria-label="${t("Add {name} to cart", product)}">${t("Add to cart")}</button>`}
   </li>`;
 }
 
@@ -205,6 +218,11 @@ function validateField(field) {
 // A field that was wrong is checked again on every key, so the message goes away as soon as it is fixed.
 document.addEventListener("input", (event) => {
   if (event.target.getAttribute("aria-invalid") === "true") validateField(event.target);
+});
+
+// Leaving a half-typed field shows what is wrong with it. An empty one can wait for the button.
+document.addEventListener("focusout", (event) => {
+  if (event.target.dataset.error && event.target.value) validateField(event.target);
 });
 
 function validateForm(form) {

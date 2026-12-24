@@ -38,15 +38,23 @@ function showAccount() {
 function showLoginReason() {
   const fromCart = new URLSearchParams(location.search).get("from") === "cart";
   document.querySelector("#login-reason").textContent = fromCart
-    ? t("Log in or create an account to finish your order. Your cart is waiting.")
+    ? t("Log in or create an account to complete your order. Your cart will be kept.")
     : location.hash === "#saved" ? t("Log in to see and save your favourite products.") : "";
+}
+
+// One form at a time: account.html#register-form opens the registration form.
+function showForm() {
+  const isNew = location.hash === "#register-form";
+  loginForm.hidden = isNew;
+  registerForm.hidden = !isNew;
+  document.querySelector("#guest-title").textContent = isNew ? t("Create an account") : t("Log in");
 }
 
 // The order number is the time it was placed, so it also gives us the date.
 function orderCard(order) {
   const date = new Date(order.number).toLocaleDateString(locale, { dateStyle: "long" });
   const photos = Object.entries(order.items).filter(([id]) => findProduct(id)).map(([id, quantity]) => `<li>
-    <a href="product-detail.html?id=${id}" target="_blank"><img src="images/${id}.jpg" alt="${findProduct(id).name}" width="900" height="900"></a> × ${quantity}
+    <a href="product-detail.html?id=${encodeURIComponent(id)}" target="_blank"><img src="${photoOf(id)}" alt="${findProduct(id).name}" width="900" height="900"></a> ${optionText(id)} × ${quantity}
   </li>`);
   return `<li>
     <div><strong>${date}</strong><p>${t("Order {number}", order)}</p></div>
@@ -74,6 +82,7 @@ function showSection() {
 }
 window.addEventListener("hashchange", () => {
   showSection();
+  showForm();
   showLoginReason();
 });
 window.addEventListener("storage", showAccount);
@@ -113,9 +122,18 @@ async function hashPassword(email, password) {
   return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-document.querySelectorAll(".show-password").forEach((checkbox) => {
-  const passwords = checkbox.form.querySelectorAll("[type=password]");
-  checkbox.addEventListener("change", () => passwords.forEach((field) => (field.type = checkbox.checked ? "text" : "password")));
+// The eye in every password field. The CSS draws or removes the line through it.
+document.querySelectorAll(".password").forEach((box) => {
+  box.insertAdjacentHTML("beforeend", `<button type="button" aria-label="${t("Show password")}">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4 20 20"/></svg>
+  </button>`);
+  const [field, eye] = box.children;
+  eye.addEventListener("click", () => {
+    const show = field.type === "password";
+    field.type = show ? "text" : "password";
+    eye.ariaLabel = show ? t("Hide password") : t("Show password");
+    animate(eye.firstElementChild, { scale: ["1 1", "1 0.1", "1 1"] }, 250); // a blink
+  });
 });
 
 registerForm.addEventListener("input", () => {
@@ -151,6 +169,7 @@ loginForm.addEventListener("submit", async (event) => {
   const user = load("users", []).find((user) => user.email === address && user.passwordHash === passwordHash);
   if (!user) {
     loginError.textContent = t("Wrong email or password.");
+    animate(loginForm, { translate: ["0", "-0.5rem", "0.5rem", "-0.25rem", "0"] }, 300);
     return;
   }
   loginForm.reset();
@@ -164,3 +183,4 @@ googleButton.onclick = () => {
 
 showAccount();
 showSection();
+showForm();

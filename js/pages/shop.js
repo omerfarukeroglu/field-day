@@ -61,10 +61,6 @@ function updateShop() {
     savedIds: saved.checked ? loadSaved() : null,
   }).sort(SORT[sort.value]);
   document.querySelector("h1").textContent = t(category.value === "All" ? "All products" : category.value);
-  document.querySelectorAll(".site-header nav a").forEach((link) => {
-    const linkCategory = new URL(link.href).searchParams.get("category") ?? "All";
-    link.ariaCurrent = link.pathname === location.pathname && linkCategory === category.value ? "page" : null; // null removes it
-  });
   price.style.setProperty("--fill", `${((price.value - price.min) / (price.max - price.min)) * 100}%`);
   document.querySelector("#price-label").textContent = formatPrice(Number(price.value));
   document.querySelector("#result-count").textContent = results.length === 1 ? t("1 product") : t("{count} products", { count: results.length });
