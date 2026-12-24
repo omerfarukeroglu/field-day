@@ -3,6 +3,8 @@
 An online shop for picnic and outdoor goods: blankets, thermoses, backgammon and more.
 Final project for MIS326 Web Programming at İzmir Bakırçay University.
 
+Live site: https://omerfarukeroglu.github.io/field-day/
+
 ## What it does
 
 - Product list with search, filters and sorting, and a page for each product with colours and sizes
@@ -23,14 +25,6 @@ js/pages/    code for one page only
 images/      product photos, banner and icon
 tests/       automated checks
 ```
-
-## Run it
-
-```bash
-python3 -m http.server 5500
-```
-
-Then open http://localhost:5500. Run the tests with `node tests/test.js`.
 
 This is a school project: there are no real payments or deliveries.
 
